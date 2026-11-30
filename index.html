@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolo Khata – बोलकर उधार खाता</title>
+<style>
+:root{--ink:#1b2a41;--mute:#5c6b80;--rule:#d9e2ec;--red:#9b1d2f;--green:#1f7a4d;--bg:#fff;--soft:#f3f6fa}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:3px double var(--red)}
+h1{font-size:1.5rem;margin:0;color:var(--red)}header p{margin:0;color:var(--mute);font-size:.85rem}
+.lang{border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;border-radius:8px;padding:6px 12px;min-height:44px;cursor:pointer}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.mode{min-height:88px;border-radius:14px;border:3px solid;font:inherit;font-weight:700;font-size:1.15rem;cursor:pointer;background:var(--bg);padding:8px;line-height:1.3}
+.mode small{display:block;font-weight:400;font-size:.8rem;margin-top:2px}
+.mode.credit{border-color:var(--red);color:var(--red)}.mode.pay{border-color:var(--green);color:var(--green)}
+.mode.credit.sel{background:var(--red);color:#fff}.mode.pay.sel{background:var(--green);color:#fff}
+.stage{text-align:center;padding:16px 0 6px}
+.mic{width:104px;height:104px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;display:inline-grid;place-items:center}
+.mic svg{width:46px;height:46px}
+.mic.on{background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{outline:0 solid rgba(155,29,47,.45)}100%{outline:24px solid rgba(155,29,47,0)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none;outline:6px solid rgba(155,29,47,.4)}}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2a6df4;outline-offset:3px}
+.state{margin:10px 0 0;font-weight:700;min-height:1.6em}
+.say{margin:8px 0 0;font-size:1.1rem}.heard{margin:4px 0 0;color:var(--mute);min-height:1.5em;font-size:.95rem}
+.card{border:3px solid var(--ink);border-radius:14px;padding:14px;margin:14px 0;background:var(--soft)}
+.card.credit{border-color:var(--red)}.card.pay{border-color:var(--green)}
+.card h2{margin:0;font-size:1.1rem}.card.credit h2{color:var(--red)}.card.pay h2{color:var(--green)}
+.card .big{font-size:1.6rem;font-weight:700;margin:2px 0}
+.card .eff{margin:4px 0 12px;font-size:1.05rem}
+.card .note{color:#8a4b00;font-size:.9rem;margin:0 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;min-height:52px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn.yes{background:var(--green);border-color:var(--green);color:#fff}.btn.no{border-color:var(--red);color:var(--red)}
+.btn.cr{border-color:var(--red);color:var(--red)}.btn.pa{border-color:var(--green);color:var(--green)}
+.typebox{display:flex;gap:8px;margin:10px 0}
+.typebox input{flex:1;min-height:48px;font:inherit;padding:0 12px;border:2px solid var(--ink);border-radius:10px}
+.link{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;font-size:.9rem;cursor:pointer;padding:8px}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap}
+.help{border:2px solid var(--rule);border-radius:10px;padding:0 12px;margin:8px 0}
+.help summary{padding:10px 0;font-weight:700;cursor:pointer}.help ul{margin:0 0 10px;padding-left:20px;font-size:.95rem}
+.help li{margin-bottom:6px}.help i{color:var(--mute);font-style:normal}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;padding-bottom:6px;border-bottom:2px solid var(--ink);font-weight:700}
+.total b{font-size:1.4rem;color:var(--red)}
+.ledger{background:repeating-linear-gradient(to bottom,transparent 0,transparent 63px,var(--rule) 63px,var(--rule) 64px)}
+details.c{border-bottom:1px solid var(--rule)}
+details.c>summary{display:flex;justify-content:space-between;gap:12px;padding:12px 4px;cursor:pointer;list-style:none;min-height:64px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.nm{font-weight:700}.dt{display:block;color:var(--mute);font-size:.8rem;font-weight:400}
+.bal{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.bal small{display:block;font-weight:400;font-size:.75rem}
+.bal.owe{color:var(--red)}.bal.clear{color:var(--green)}
+.hist{padding:0 4px 12px 10px;font-size:.92rem}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dotted var(--rule)}
+.hist .c{color:var(--red)}.hist .p{color:var(--green)}.hist em{font-style:normal;color:var(--mute)}
+.empty{color:var(--mute);padding:16px 4px;margin:0}
+.warn{background:#fff4e5;border:2px solid #e6a23c;border-radius:10px;padding:10px 12px;margin:14px 0;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>बोलो खाता</h1><p id="tag"></p></div><button class="lang" id="lang"></button></header>
+
+<div class="modes">
+  <button class="mode credit" id="mCredit"></button>
+  <button class="mode pay" id="mPay"></button>
+</div>
+
+<section class="stage">
+  <button class="mic" id="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+  <p class="state" id="state"></p>
+  <p class="say" id="say" aria-live="polite"></p>
+  <p class="heard" id="heard"></p>
+</section>
+
+<div id="warn"></div>
+<div id="pending"></div>
+<div class="typebox" id="typebox" hidden><input id="typed" type="text" autocomplete="off"><button class="btn" id="send" style="flex:0 0 auto;min-width:90px"></button></div>
+<div class="foot"><button class="link" id="toggleType"></button><button class="link" id="undoBtn"></button></div>
+
+<details class="help"><summary id="helpTitle"></summary><ul id="helpList"></ul></details>
+
+<div class="total"><span id="totalLabel"></span><b id="total">₹0</b></div>
+<div class="ledger" id="list"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'bolokhata.v1';
+let lang = localStorage.getItem('bk.lang') || 'hi';
+const t = (hi, en) => lang === 'hi' ? hi : en;
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+let entries = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch(e){} }
+let pending = null, mode = null, rec = null, listening = false, fails = 0, gotResult = false;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- words and numbers ---------- */
+const NW = {ek:1,एक:1,one:1,do:2,दो:2,two:2,teen:3,तीन:3,three:3,char:4,chaar:4,चार:4,four:4,paanch:5,panch:5,पाँच:5,पांच:5,five:5,chhe:6,che:6,chah:6,छह:6,छः:6,six:6,saat:7,सात:7,seven:7,aath:8,आठ:8,eight:8,nau:9,नौ:9,nine:9,das:10,दस:10,ten:10,pandrah:15,पंद्रह:15,fifteen:15,bees:20,बीस:20,twenty:20,pachees:25,पच्चीस:25,tees:30,तीस:30,thirty:30,chalis:40,चालीस:40,forty:40,pachas:50,पचास:50,fifty:50,saath:60,साठ:60,sixty:60,sattar:70,सत्तर:70,seventy:70,assi:80,अस्सी:80,eighty:80,nabbe:90,नब्बे:90,ninety:90,dedh:1.5,डेढ़:1.5,dhai:2.5,ढाई:2.5};
+const MUL = {sau:100,सौ:100,hundred:100,hazaar:1000,hazar:1000,हज़ार:1000,हजार:1000,thousand:1000};
+const K = {
+  yes:['haan','han','ha','haa','yes','ok','okay','theek','thik','sahi','हाँ','हां','हा','ठीक','सही','जी'],
+  no:['nahi','nahin','no','cancel','nope','नहीं','नही','रद्द'],
+  undo:['galat','hata','hatao','delete','undo','गलत','हटा','हटाओ','हटाना'],
+  list:['sabka','sabhi','hisaab','hisab','dues','सबका','सभी','हिसाब'],
+  bal:['kitna','kitne','baaki','baki','balance','bakaya','कितना','कितने','बाकी','बकाया'],
+  credit:['udhaar','udhar','उधार','credit','liya','लिया'],
+  payV:['diye','diya','jama','paid','pay','mile','mila','mili','aaye','aaya','wapas','chukaya','chukaye','lauta','lautaye','bhare','bhara','received','दिए','दिया','जमा','मिले','मिला','आए','आया','वापस','चुकाया','चुकाए','लौटाए','भरे'],
+  ko:['ko','को'], ne:['ne','ने'], se:['se','से'], ka:['ka','ki','का','की'],
+  filler:['mujhe','mujhse','aaj','abhi','kal','मुझे','आज','अभी','कल'],
+  junk:['rupaye','rupay','rupees','rupee','rs','रुपये','रुपए','रुपया','rupya','ke','के','hai','hain','kar','karo','likho','likh','लिखो','करो','है','हैं','de','दे','ka','ki','का','की']
+};
+const has = (tk, k) => tk.some(w => K[k].includes(w));
+const tokens = s => s.toLowerCase().replace(/[.,!?।"“”₹]/g, ' ').split(/\s+/).filter(Boolean);
+const isNum = w => /\d/.test(w) || Object.hasOwn(NW, w) || Object.hasOwn(MUL, w);
+const STOP = new Set(['ko','को','ne','ने','se','से',...K.ka,...K.credit,...K.payV,...K.bal,...K.list,...K.junk]);
+
+function parseAmount(s){
+  s = s.replace(/[०-९]/g, c => '०१२३४५६७८९'.indexOf(c));
+  const m = s.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:rupaye|rupay|rupees|rupee|rs|रुपये|रुपए|रुपया)/i) || s.match(/₹\s*(\d[\d,]*(?:\.\d+)?)/);
+  if (m) return parseFloat(m[1].replace(/,/g, ''));
+  let tot = 0, cur = 0, started = false;
+  for (const w of tokens(s)){
+    if (Object.hasOwn(NW, w)){ cur += NW[w]; started = true; }
+    else if (Object.hasOwn(MUL, w)){
+      if (MUL[w] === 100) cur = (cur || 1) * 100; else { tot += (cur || 1) * 1000; cur = 0; }
+      started = true;
+    } else if (started) break;
+  }
+  if (started) return tot + cur;
+  const d = s.match(/\d[\d,]*(?:\.\d+)?/);
+  return d ? parseFloat(d[0].replace(/,/g, '')) : null;
+}
+function titleName(words){ return words.slice(-3).map(w => /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w).join(' '); }
+function leadName(tk){
+  const out = [];
+  for (const w of tk){
+    if (!out.length && K.filler.includes(w)) continue;
+    if (isNum(w) || STOP.has(w)) break;
+    out.push(w);
+  }
+  return out.length ? titleName(out) : '';
+}
+function nameBefore(tk, key){ const i = tk.findIndex(w => K[key].includes(w)); return i > 0 ? titleName(tk.slice(0, i)) : ''; }
+function lev(a, b){
+  a = a.toLowerCase(); b = b.toLowerCase();
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+/* credit = ग्राहक को सामान दिया, उसका बाकी बढ़ा.  payment = ग्राहक ने पैसे दिए, उसका बाकी घटा. */
+function dirOf(tk){
+  const ne = has(tk,'ne'), ko = has(tk,'ko'), se = has(tk,'se'), pv = has(tk,'payV'), cr = has(tk,'credit');
+  if (pv && (ne || se || !ko)) return 'payment';
+  if (cr || ko) return 'credit';
+  if (ne) return 'payment';
+  return null;
+}
+
+/* ---------- ledger ---------- */
+function customers(){
+  const m = new Map();
+  for (const e of entries){
+    const k = e.name.toLowerCase();
+    let c = m.get(k);
+    if (!c){ c = {name: e.name, bal: 0, last: 0, list: []}; m.set(k, c); }
+    c.bal += e.type === 'credit' ? e.amount : -e.amount;
+    c.last = Math.max(c.last, e.ts);
+    c.list.push({...e, run: c.bal});
+  }
+  return [...m.values()];
+}
+const findCust = n => customers().find(c => c.name.toLowerCase() === n.toLowerCase());
+const findNear = n => customers().find(c => lev(c.name, n) <= 2);
+
+/* ---------- speech out ---------- */
+function say(msg, after){
+  $('say').textContent = msg;
+  if (!('speechSynthesis' in window)){ if (after) after(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(msg);
+  u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  let done = false;
+  const go = () => { if (!done){ done = true; if (after) after(); } };
+  u.onend = go; u.onerror = go;
+  setTimeout(go, 8000);
+  speechSynthesis.speak(u);
+}
+function ask(msg, p){ pending = p; renderPending(); say(msg, startListen); }
+
+/* ---------- commands ---------- */
+function handle(text){
+  text = text.trim();
+  if (!text) return;
+  $('heard').textContent = '“' + text + '”';
+  const tk = tokens(text);
+  if (pending && handlePending(tk, text)) return;
+  pending = null; renderPending();
+
+  if (has(tk, 'undo')) return undo();
+  if (has(tk, 'bal') || has(tk, 'list')){
+    const n = nameBefore(tk, 'ka') || leadName(tk);
+    return n ? balance(n) : listAll();
+  }
+  const amt = parseAmount(text), name = leadName(tk), dir = dirOf(tk);
+  if (amt == null && !dir && !(mode && name)) return fail();
+  const rest = tk.filter(w => !isNum(w) && !STOP.has(w) && !K.filler.includes(w));
+  const items = name ? rest.slice(name.split(' ').length).join(' ') : rest.join(' ');
+  const d = dir || mode;
+  if (!d) return ask(t('यह उधार दिया या पैसे मिले?', 'Was this credit given or money received?'), {kind:'dir', e:{name, amount:amt, items}});
+  startEntry(d, name, amt, items);
+}
+
+function handlePending(tk, text){
+  const p = pending, short = tk.length <= 4;
+  if (p.kind === 'confirm'){
+    if (short && has(tk, 'yes')){ saveEntry(p.e); return true; }
+    if (short && has(tk, 'no')){ cancel(); return true; }
+    return false;
+  }
+  if (p.kind === 'dir'){
+    const d = dirOf(tk);
+    if (d){ pending = null; startEntry(d, p.e.name, p.e.amount, p.e.items); return true; }
+    return false;
+  }
+  if (p.kind === 'fill'){
+    const e = p.e;
+    if (p.need === 'name'){ const n = leadName(tk) || titleName(tk); e.name = n; }
+    else { const a = parseAmount(text); if (a == null){ fail(); return true; } e.amount = a; }
+    pending = null; startEntry(e.type, e.name, e.amount, e.items);
+    return true;
+  }
+  if (p.kind === 'pick'){
+    const i = p.opts.findIndex(o => lev(o, text) <= 2 || text.toLowerCase().includes(o.toLowerCase()));
+    if (i >= 0){ pickOpt(i); return true; }
+  }
+  return false;
+}
+function cancel(){ pending = null; renderPending(); say(t('ठीक है, रद्द किया।', 'Okay, cancelled.')); }
+
+function startEntry(type, name, amount, items){
+  const e = {type, name, amount, items: items || ''};
+  if (!name) return ask(t('किसका खाता? नाम बोलिए', 'Whose account? Say the name.'), {kind:'fill', e, need:'name'});
+  if (!amount) return ask(t('कितने रुपये?', 'How many rupees?'), {kind:'fill', e, need:'amount'});
+  const exact = findCust(name);
+  if (exact) e.name = exact.name;
+  else {
+    const near = findNear(name);
+    if (near) return ask(t(near.name + ' या ' + name + '?', near.name + ' or ' + name + '?'), {kind:'pick', e, opts:[near.name, name]});
+  }
+  confirmEntry(e);
+}
+function effect(e){
+  const before = (findCust(e.name) || {bal: 0}).bal;
+  return {before, after: before + (e.type === 'credit' ? e.amount : -e.amount)};
+}
+function confirmEntry(e){
+  pending = {kind:'confirm', e}; renderPending();
+  const f = effect(e);
+  const q = e.type === 'credit'
+    ? t(`${e.name} को ${e.amount} रुपये का उधार दिया। इसका बाकी ${f.before} से बढ़कर ${f.after} रुपये होगा। सही है?`, `Credit of ${money(e.amount)} to ${e.name}. Their due goes from ${money(f.before)} to ${money(f.after)}. Correct?`)
+    : t(`${e.name} से ${e.amount} रुपये मिले। इसका बाकी ${f.before} से घटकर ${f.after} रुपये होगा। सही है?`, `Received ${money(e.amount)} from ${e.name}. Their due goes from ${money(f.before)} to ${money(f.after)}. Correct?`);
+  say(q, startListen);
+}
+function pickOpt(i){ const e = pending.e; e.name = pending.opts[i]; pending = null; confirmEntry(e); }
+function saveEntry(e){
+  entries.push({id: Date.now(), name: e.name, type: e.type, amount: e.amount, items: e.items, ts: Date.now()});
+  save(); pending = null; mode = null; renderPending(); render(); renderModes();
+  const bal = findCust(e.name).bal;
+  let msg = e.type === 'credit'
+    ? t(`${e.name} के नाम ${e.amount} रुपये जोड़ दिए। अब बाकी ${bal} रुपये।`, `Added ${money(e.amount)} to ${e.name}. Now due ${money(bal)}.`)
+    : t(`${e.name} के ${e.amount} रुपये घटा दिए। अब बाकी ${bal} रुपये।`, `Reduced ${e.name} by ${money(e.amount)}. Now due ${money(bal)}.`);
+  if (bal <= 0) msg += t(' हिसाब साफ़।', ' Account is clear.');
+  say(msg);
+}
+function balance(name){
+  const c = findCust(name) || findNear(name);
+  if (!c) return say(t(`${name} का कोई खाता नहीं मिला।`, `No account found for ${name}.`));
+  if (c.bal > 0) say(t(`${c.name} को आपको ${c.bal} रुपये देने हैं।`, `${c.name} owes you ${money(c.bal)}.`));
+  else if (c.bal < 0) say(t(`${c.name} ने ${-c.bal} रुपये ज़्यादा दिए हैं।`, `${c.name} has paid ${money(-c.bal)} extra.`));
+  else say(t(`${c.name} का कुछ बाकी नहीं।`, `${c.name} owes nothing.`));
+}
+function listAll(){
+  const due = customers().filter(c => c.bal > 0).sort((a, b) => b.bal - a.bal);
+  if (!due.length) return say(t('किसी का उधार बाकी नहीं है।', 'Nobody owes anything.'));
+  const sum = due.reduce((s, c) => s + c.bal, 0);
+  const parts = due.slice(0, 10).map(c => t(`${c.name} ${c.bal} रुपये`, `${c.name} ${money(c.bal)}`)).join(', ');
+  say(t(`${due.length} लोगों से कुल ${sum} रुपये लेने हैं। ${parts}।`, `${due.length} people owe ${money(sum)} in total. ${parts}.`));
+}
+function undo(){
+  const e = entries.pop();
+  if (!e) return say(t('हटाने के लिए कोई एंट्री नहीं है।', 'There is no entry to remove.'));
+  save(); pending = null; renderPending(); render();
+  say(t(`आख़िरी एंट्री हटा दी: ${e.name}, ${e.amount} रुपये।`, `Removed the last entry: ${e.name}, ${money(e.amount)}.`));
+}
+
+/* ---------- microphone ---------- */
+function fail(){
+  fails++; if (fails >= 2) $('typebox').hidden = false;
+  say(t('समझ नहीं आया। ऐसे बोलिए: रमेश दो सौ', 'Did not catch that. Say it like: Ramesh two hundred'));
+}
+function setListening(on){
+  listening = on; $('mic').classList.toggle('on', on);
+  $('state').textContent = on ? t('सुन रहा हूँ…', 'Listening…') : t('ऊपर का बटन चुनिए, फिर बोलिए', 'Pick a button above, then speak');
+}
+function startListen(){
+  if (!SR){ $('warn').innerHTML = '<div class="warn">' + t('इस ब्राउज़र में आवाज़ पहचान नहीं है। Chrome इस्तेमाल करें, या टाइप करें।', 'Voice recognition is not available in this browser. Use Chrome, or type.') + '</div>'; $('typebox').hidden = false; return; }
+  if (listening) return;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  rec = new SR();
+  rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  rec.interimResults = true; rec.maxAlternatives = 1;
+  gotResult = false; let errored = false;
+  rec.onstart = () => setListening(true);
+  rec.onresult = ev => {
+    let txt = '', final = false;
+    for (const r of ev.results){ txt += r[0].transcript; if (r.isFinal) final = true; }
+    $('heard').textContent = '“' + txt + '”';
+    if (final){ gotResult = true; fails = 0; handle(txt); }
+  };
+  rec.onerror = ev => {
+    errored = true;
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
+      $('warn').innerHTML = '<div class="warn">' + t('माइक की अनुमति दीजिए, फिर दोबारा दबाइए।', 'Please allow the microphone, then tap again.') + '</div>';
+      $('typebox').hidden = false;
+    } else if (ev.error !== 'aborted') fail();
+  };
+  rec.onend = () => { setListening(false); if (!gotResult && !errored) fail(); };
+  try { rec.start(); } catch(e){}
+}
+$('mic').onclick = () => { $('warn').innerHTML = ''; listening ? rec.stop() : startListen(); };
+function setMode(m){
+  $('warn').innerHTML = '';
+  mode = mode === m ? null : m; renderModes();
+  if (!mode) return;
+  say(mode === 'credit' ? t('नाम और रकम बोलिए, जैसे: रमेश दो सौ', 'Say the name and amount, like: Ramesh two hundred') : t('नाम और रकम बोलिए, जैसे: रमेश सौ', 'Say the name and amount, like: Ramesh hundred'), startListen);
+}
+$('mCredit').onclick = () => setMode('credit');
+$('mPay').onclick = () => setMode('payment');
+function renderModes(){
+  $('mCredit').innerHTML = t('उधार दिया', 'Gave credit') + '<small>' + t('ग्राहक का बाकी बढ़ेगा (+)', 'Customer owes more (+)') + '</small>';
+  $('mPay').innerHTML = t('पैसे मिले', 'Money received') + '<small>' + t('ग्राहक का बाकी घटेगा (−)', 'Customer owes less (−)') + '</small>';
+  $('mCredit').classList.toggle('sel', mode === 'credit'); $('mPay').classList.toggle('sel', mode === 'payment');
+  $('mCredit').setAttribute('aria-pressed', mode === 'credit'); $('mPay').setAttribute('aria-pressed', mode === 'payment');
+}
+
+/* ---------- screen ---------- */
+function renderPending(){
+  const el = $('pending'), p = pending;
+  if (!p){ el.innerHTML = ''; return; }
+  if (p.kind === 'confirm'){
+    const e = p.e, f = effect(e), cr = e.type === 'credit';
+    el.innerHTML = `<div class="card ${cr ? 'credit' : 'pay'}"><h2>${cr ? t('उधार दिया (+)', 'Credit given (+)') : t('पैसे मिले (−)', 'Money received (−)')}</h2>
+      <div class="big">${esc(e.name)} · ${money(e.amount)}${e.items ? ' <span style="font-size:.9rem;font-weight:400">(' + esc(e.items) + ')</span>' : ''}</div>
+      <div class="eff">${t('बाकी', 'Due')}: ${money(f.before)} → <b>${money(f.after)}</b></div>
+      ${f.after < 0 ? `<p class="note">${t('ध्यान दें: रकम बाकी से ज़्यादा है।', 'Note: this is more than the amount due.')}</p>` : ''}
+      <div class="row"><button class="btn yes" data-a="yes">${t('हाँ, सेव करो', 'Yes, save')}</button><button class="btn no" data-a="no">${t('नहीं', 'No')}</button></div></div>`;
+  } else if (p.kind === 'pick'){
+    el.innerHTML = `<div class="card"><h2>${t('कौन सा नाम?', 'Which name?')}</h2><div class="row">${p.opts.map((o, i) => `<button class="btn" data-a="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>`;
+  } else if (p.kind === 'dir'){
+    el.innerHTML = `<div class="card"><h2>${esc(p.e.name || '')} ${p.e.amount ? money(p.e.amount) : ''}</h2><div class="row"><button class="btn cr" data-a="cr">${t('उधार दिया (+)', 'Credit given (+)')}</button><button class="btn pa" data-a="pa">${t('पैसे मिले (−)', 'Money received (−)')}</button></div></div>`;
+  } else el.innerHTML = '';
+}
+$('pending').onclick = ev => {
+  const b = ev.target.closest('button'); if (!b || !pending) return;
+  const a = b.dataset.a;
+  if (a === 'yes') saveEntry(pending.e);
+  else if (a === 'no') cancel();
+  else if (a === 'pick') pickOpt(+b.dataset.i);
+  else if (a === 'cr' || a === 'pa'){ const e = pending.e; pending = null; startEntry(a === 'cr' ? 'credit' : 'payment', e.name, e.amount, e.items); }
+};
+
+function render(){
+  const cs = customers().sort((a, b) => b.last - a.last);
+  const loc = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  $('total').textContent = money(cs.reduce((s, c) => s + Math.max(c.bal, 0), 0));
+  if (!cs.length){
+    $('list').innerHTML = `<p class="empty">${t('अभी कोई एंट्री नहीं। ऊपर “उधार दिया” दबाकर बोलिए: “रमेश दो सौ”', 'No entries yet. Tap “Gave credit” above and say: “Ramesh two hundred”')}</p>`;
+    return;
+  }
+  const fd = ts => new Date(ts).toLocaleDateString(loc, {day:'numeric', month:'short'});
+  $('list').innerHTML = cs.map(c => {
+    const hist = c.list.slice().reverse().map(e => {
+      const cr = e.type === 'credit';
+      return `<div class="${cr ? 'c' : 'p'}"><span>${fd(e.ts)} · ${cr ? t('उधार दिया', 'Credit') : t('पैसे मिले', 'Received')}${e.items ? ' · ' + esc(e.items) : ''}</span><span>${cr ? '+' : '−'}${money(e.amount)} <em>→ ${money(e.run)}</em></span></div>`;
+    }).join('');
+    const bal = c.bal > 0 ? `<span class="bal owe">${money(c.bal)}<small>${t('आपको लेना है', 'You will receive')}</small></span>`
+      : c.bal < 0 ? `<span class="bal clear">${money(-c.bal)}<small>${t('ज़्यादा दिए', 'Paid extra')}</small></span>`
+      : `<span class="bal clear">${t('साफ़', 'Clear')}<small>${t('कुछ बाकी नहीं', 'Nothing due')}</small></span>`;
+    return `<details class="c"><summary><span class="nm">${esc(c.name)}<span class="dt">${t('आख़िरी', 'Last')}: ${fd(c.last)}</span></span>${bal}</summary><div class="hist">${hist}</div></details>`;
+  }).join('');
+}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  $('lang').textContent = lang === 'hi' ? 'English' : 'हिन्दी';
+  $('tag').textContent = t('दुकानदार का आवाज़ वाला उधार खाता', 'A voice-only credit ledger for shopkeepers');
+  $('mic').setAttribute('aria-label', t('बोलने के लिए दबाइए', 'Tap to speak'));
+  $('totalLabel').textContent = t('सबसे कुल लेना है', 'Total to receive');
+  $('typed').placeholder = t('जैसे: रमेश को 200 उधार', 'e.g. Ramesh ko 200 udhaar');
+  $('send').textContent = t('भेजें', 'Send');
+  $('toggleType').textContent = t('टाइप करके लिखें', 'Type instead');
+  $('undoBtn').textContent = t('आख़िरी एंट्री हटाएँ', 'Undo last entry');
+  $('helpTitle').textContent = t('क्या बोलें?', 'What can I say?');
+  $('helpList').innerHTML = lang === 'hi'
+    ? '<li><b>उधार दिया</b> दबाकर बोलिए: <i>रमेश दो सौ</i> (या पूरा: <i>रमेश को 200 रुपये का उधार, आटा चावल</i>)</li><li><b>पैसे मिले</b> दबाकर बोलिए: <i>रमेश सौ</i> (या पूरा: <i>रमेश ने 100 दिए</i>)</li><li>बाकी पूछें: <i>रमेश का कितना बाकी है</i></li><li>सबका: <i>सबका हिसाब बताओ</i></li><li>गलती: <i>गलत है, हटा दो</i></li>'
+    : '<li>Tap <b>Gave credit</b>, then say: <i>Ramesh two hundred</i> (or full: <i>Ramesh ko 200 rupaye ka udhaar, aata chawal</i>)</li><li>Tap <b>Money received</b>, then say: <i>Ramesh hundred</i> (or full: <i>Ramesh ne 100 diye</i>)</li><li>Ask balance: <i>Ramesh ka kitna baaki hai</i></li><li>Everyone: <i>Sabka hisaab batao</i></li><li>Mistake: <i>Galat hai, hata do</i></li>';
+  if (!listening) $('state').textContent = t('ऊपर का बटन चुनिए, फिर बोलिए', 'Pick a button above, then speak');
+  renderModes(); renderPending(); render();
+}
+$('lang').onclick = () => { lang = lang === 'hi' ? 'en' : 'hi'; try { localStorage.setItem('bk.lang', lang); } catch(e){} applyLang(); };
+$('toggleType').onclick = () => { $('typebox').hidden = !$('typebox').hidden; if (!$('typebox').hidden) $('typed').focus(); };
+$('undoBtn').onclick = undo;
+const sendTyped = () => { const v = $('typed').value; $('typed').value = ''; handle(v); };
+$('send').onclick = sendTyped;
+$('typed').onkeydown = e => { if (e.key === 'Enter') sendTyped(); };
+applyLang();
+if (!SR){ $('warn').innerHTML = '<div class="warn">' + t('इस ब्राउज़र में आवाज़ पहचान नहीं है। Chrome इस्तेमाल करें, या टाइप करें।', 'Voice recognition is not available in this browser. Use Chrome, or type.') + '</div>'; $('typebox').hidden = false; }
+</script>
+</body>
+</html>
